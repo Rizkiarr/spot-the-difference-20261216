@@ -41,8 +41,10 @@ export function hitTest(diffs, found, x, y) {
 }
 
 // Keyboard: panah gerakkan kursor, Enter/Space tandai di kursor, Tab pindah
-// panel, H hint, M mute, angka 1..9,0 langsung menandai perbedaan bernomor
-// itu (nomor = urutan di SCENES: 1 = perbedaan pertama, ..., 0 = kesepuluh).
+// panel, H hint, M mute. Angka 1..9,0 HANYA memindahkan kursor ke perbedaan
+// bernomor itu (1 = perbedaan pertama, ..., 0 = kesepuluh) — TIDAK menandai:
+// menandai tetap harus pakai Enter atau klik mouse, supaya tidak ada jalan
+// pintas yang menemukan perbedaan tanpa mencari.
 // Catatan: Tab sengaja dicegat (preventDefault) supaya fokus tidak lompat
 // ke tombol di HUD saat pemain sedang mencari perbedaan.
 export function bindKeyboard(callbacks) {
@@ -89,9 +91,10 @@ export function bindKeyboard(callbacks) {
         callbacks.onMute();
         break;
       default: {
-        // Angka 1-9,0 -> perbedaan bernomor itu (1 = indeks 0, ..., 0 = indeks 9).
+        // Angka 1-9,0 -> pindahkan kursor ke perbedaan bernomor itu saja
+        // (1 = indeks 0, ..., 0 = indeks 9). TIDAK menandai.
         const n = event.key >= '1' && event.key <= '9' ? Number(event.key) : event.key === '0' ? 10 : 0;
-        if (n >= 1 && n <= 10) callbacks.onMarkNumber(n - 1);
+        if (n >= 1 && n <= 10) callbacks.jumpCursor(n - 1);
         break;
       }
     }

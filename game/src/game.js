@@ -102,6 +102,9 @@ export function createGame(elements) {
         state.found.add(i);
         scene().diffs[i].foundAt = performance.now() - 2000; // pulse sudah lewat
       });
+      // Skor demo = 100 per temuan, supaya HUD konsisten dengan marker
+      // (sebelumnya skor tetap 0 padahal sudah ada temuan).
+      state.score = (demo.found ?? []).length * SCORE.perDiff;
     } else {
       state.demoFreeze = false;
     }
@@ -175,13 +178,18 @@ export function createGame(elements) {
     updateHud();
   }
 
-  function markNumber(idx) {
+  // Angka 1-9,0: pindahkan kursor ke perbedaan bernomor itu saja — TANPA
+  // menandai. Menandai tetap harus klik mouse atau Enter di posisi kursor.
+  function jumpCursorTo(idx) {
     if (state.screen !== 'playing') return;
-    if (state.found.has(idx)) return; // sudah ketemu: jangan hukum
     const d = scene().diffs[idx];
-    const panel = state.cursor ? state.cursor.panel : 0;
-    state.cursor = { x: d.x, y: d.y, panel };
-    markAt(d.x, d.y, panel);
+    if (state.cursor) {
+      state.cursor.x = d.x;
+      state.cursor.y = d.y;
+    } else {
+      state.cursor = { x: d.x, y: d.y, panel: 0 };
+    }
+    audio.playClick();
   }
 
   function useHint() {
@@ -226,7 +234,7 @@ export function createGame(elements) {
       audio.playClick();
     },
     onMark: markAt,
-    onMarkNumber: markNumber,
+    jumpCursor: jumpCursorTo,
     onHint: useHint,
     onMute: toggleMute,
   });

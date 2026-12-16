@@ -49,8 +49,8 @@ export const LEVELS = [
 ];
 
 // Teks antarmuka (Bahasa Indonesia, santai seperti orang ngobrol).
-// Catatan untuk juri: mode demo (?shot=play / ?shot=level2 / ?shot=end di main.js)
-// hanya membekukan timer & menandai beberapa perbedaan untuk screenshot —
+// Catatan untuk juri: mode demo (?shot=play / ?shot=level2 / ?shot=level3 /
+// ?shot=end di main.js) hanya membekukan timer & menandai beberapa perbedaan
 // aturan main di atas tidak berubah saat dimainkan normal.
 export const TEXT = {
   title: 'Cari Bedanya',

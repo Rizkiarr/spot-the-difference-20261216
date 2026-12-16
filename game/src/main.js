@@ -4,6 +4,7 @@
 //   ?shot=start    -> layar judul
 //   ?shot=play     -> Level 1 sedang main, 4 perbedaan sudah ketemu (cover)
 //   ?shot=level2   -> Level 2 sedang main, 2 perbedaan sudah ketemu
+//   ?shot=level3   -> Level 3 sedang main, 4 perbedaan sudah ketemu
 //   ?shot=end      -> layar menang (semua level selesai)
 // Mode ?shot= membekukan timer (lihat game.js: demoFreeze) supaya tiap
 // screenshot deterministik. Main normal tanpa ?shot tidak terpengaruh.
@@ -62,6 +63,9 @@ if (shot === 'play') {
 } else if (shot === 'level2') {
   // Level 2, 2 dari 10 ketemu, timer dibekukan di 01:48.
   game.startLevel(1, { found: [1, 4], timeLeft: 108 });
+} else if (shot === 'level3') {
+  // Level 3, 4 dari 10 ketemu, timer dibekukan di 01:27.
+  game.startLevel(2, { found: [0, 3, 5, 7], timeLeft: 87 });
 } else if (shot === 'end') {
   // Layar menang: pura-pura level 3 baru saja selesai (semua 10 ketemu),
   // lalu langsung tampilkan layar menang dengan skor contoh.
