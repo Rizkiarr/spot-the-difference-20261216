@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Cari Bedanya: Pasar Pagi — Game Spot the Difference</title>
+<style>
+  /* Semua gaya inline di file ini: game 100% offline, tanpa network request. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(160deg, #fff6e0 0%, #ffe9c4 45%, #d8f3dc 100%);
+    color: #2b2b2b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 14px 18px;
+  }
+  header { text-align: center; margin-bottom: 8px; }
+  header h1 { font-size: 30px; color: #b3541e; letter-spacing: 0.5px; }
+  header p { font-size: 14px; color: #6b5a43; }
+
+  /* ---- HUD: baris info di atas gambar ---- */
+  #hud {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
+    width: 100%; max-width: 1160px; margin-bottom: 8px;
+  }
+  .pill {
+    background: #fffdf6; border: 2px solid #e8c99a; border-radius: 999px;
+    padding: 7px 14px; font-weight: 700; font-size: 15px; white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .pill.found { background: #e6f7ec; border-color: #2ecc71; color: #1e7d3a; }
+  .pill.time { background: #fff3d6; border-color: #f0a832; }
+  .pill.time.danger { background: #ffe1de; border-color: #e83a2a; color: #b3261e; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0.55; } }
+  .pill.score { background: #eaf2ff; border-color: #7aa7e8; color: #1a4fa0; }
+  #hud-dots { display: flex; gap: 5px; align-items: center; padding: 0 4px; }
+  .dot {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: #fff; border: 2px solid #c9a86a; display: inline-block;
+  }
+  .dot.found { background: #2ecc71; border-color: #27ae60; }
+  button {
+    font: inherit; font-weight: 700; cursor: pointer; border-radius: 999px;
+    border: 2px solid #d9a441; background: #ffd23d; color: #5a3d00;
+    padding: 7px 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  button:hover:not(:disabled) { filter: brightness(1.06); }
+  button:disabled { opacity: 0.55; cursor: default; }
+  button.secondary { background: #fffdf6; border-color: #b9a58a; color: #5a4a33; }
+
+  /* ---- Area gambar: dua panel bersebelahan ---- */
+  #boards { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; position: relative; }
+  .board { text-align: center; }
+  .board canvas {
+    width: 560px; max-width: calc(50vw - 22px); height: auto;
+    border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    background: #fff; cursor: crosshair; display: block;
+  }
+  .board .cap { margin-top: 6px; font-size: 13px; font-weight: 700; color: #6b5a43; }
+  #vs {
+    position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+    width: 52px; height: 52px; border-radius: 50%; background: #d94f3d; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 18px; border: 3px solid #fff;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.25); pointer-events: none; z-index: 3;
+  }
+  footer { margin-top: 10px; font-size: 13px; color: #6b5a43; text-align: center; max-width: 760px; line-height: 1.5; }
+  footer kbd {
+    background: #fff; border: 1px solid #c9a86a; border-bottom-width: 3px;
+    border-radius: 6px; padding: 1px 6px; font-family: inherit; font-weight: 700;
+  }
+
+  /* ---- Toast (pesan singkat) ---- */
+  #toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: #2b2b2b; color: #fff; padding: 10px 20px; border-radius: 999px;
+    font-weight: 700; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 20;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.good { background: #1e7d3a; }
+  #toast.bad { background: #b3261e; }
+  #toast.hint { background: #8a6d00; }
+
+  /* ---- Layar overlay (judul / selesai / menang / habis) ---- */
+  .screen {
+    position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+    background: rgba(43, 32, 12, 0.55); backdrop-filter: blur(2px);
+  }
+  .screen.hidden { display: none; }
+  .card {
+    background: #fffdf6; border-radius: 20px; padding: 30px 36px; max-width: 560px; width: calc(100% - 40px);
+    text-align: center; box-shadow: 0 14px 44px rgba(0,0,0,0.35); border: 3px solid #e8c99a;
+  }
+  .card h1 { font-size: 42px; color: #b3541e; }
+  .card h2 { font-size: 34px; color: #1e7d3a; margin-bottom: 6px; }
+  .card .subtitle { font-size: 20px; font-weight: 700; color: #2e9e6b; margin: 2px 0 10px; }
+  .card .tagline { font-size: 16px; line-height: 1.55; margin-bottom: 12px; }
+  .card .howto {
+    font-size: 14px; line-height: 1.6; color: #5a4a33; background: #fff3d6;
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; text-align: left;
+  }
+  .card .score, .card .bonus { font-size: 18px; font-weight: 800; margin: 6px 0; }
+  .card .sub { font-size: 16px; color: #5a4a33; margin-bottom: 12px; }
+  .card .big-btn { font-size: 19px; padding: 13px 30px; margin-top: 8px; }
+  .card .levels { display: flex; gap: 8px; justify-content: center; margin: 12px 0 4px; flex-wrap: wrap; }
+  .card .levels span {
+    background: #e6f7ec; border: 2px solid #2ecc71; border-radius: 999px;
+    padding: 5px 12px; font-size: 13px; font-weight: 700; color: #1e7d3a;
+  }
+  @media (max-width: 1150px) {
+    .board canvas { max-width: calc(100vw - 40px); }
+    #vs { display: none; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>🔍 Cari Bedanya: Pasar Pagi</h1>
+    <p>Dua gambar hampir sama persis — temukan 10 perbedaannya di tiap level!</p>
+  </header>
+
+  <!-- HUD: level, counter ketemu/sisa, timer, skor, dot progres, tombol -->
+  <div id="hud" role="status" aria-live="polite">
+    <span class="pill" id="hud-level">Level 1 — Pasar Pagi</span>
+    <span class="pill found" id="hud-found">Ditemukan 0 / 10</span>
+    <span class="pill" id="hud-remaining">Sisa 10 tersisa</span>
+    <span class="pill time" id="hud-time">Waktu 03:00</span>
+    <span class="pill score" id="hud-score">Skor 0</span>
+    <span id="hud-dots" title="Satu titik per perbedaan"></span>
+    <button id="btn-hint" type="button">💡 Hint</button>
+    <button id="btn-sound" type="button" class="secondary">🔊 Suara: Nyala</button>
+  </div>
+
+  <!-- Dua gambar bersebelahan.
+       Catatan: tidak ada <img>, <link>, atau <script src> eksternal di halaman
+       ini — satu-satunya script adalah modul lokal ./src/main.js, dan semua
+       gambar digambar prosedural oleh canvas. Sepenuhnya offline. -->
+  <div id="boards">
+    <div class="board">
+      <canvas id="canvas-left" width="560" height="420" aria-label="Gambar kiri, asli"></canvas>
+      <div class="cap">◀ KIRI — Gambar Asli</div>
+    </div>
+    <div id="vs">VS</div>
+    <div class="board">
+      <canvas id="canvas-right" width="560" height="420" aria-label="Gambar kanan, cari bedanya"></canvas>
+      <div class="cap">KANAN — Cari Bedanya ▶</div>
+    </div>
+  </div>
+
+  <footer>
+    Cara main: klik gambar di tempat yang beda — boleh klik kiri atau kanan.
+    Keyboard: <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> gerakkan kursor,
+    <kbd>Enter</kbd> tandai, <kbd>Tab</kbd> pindah gambar, <kbd>1</kbd>–<kbd>0</kbd> tandai
+    perbedaan bernomor, <kbd>H</kbd> hint, <kbd>M</kbd> suara. Klik salah −25 poin!
+  </footer>
+
+  <div id="toast" aria-live="polite"></div>
+
+  <!-- Layar judul -->
+  <div class="screen" id="screen-title">
+    <div class="card">
+      <h1>Cari Bedanya</h1>
+      <div class="subtitle">Pasar Pagi</div>
+      <p class="tagline">Dua gambar hampir sama persis. Temukan 10 perbedaannya sebelum waktu habis!</p>
+      <div class="levels"><span>🌅 Level 1: Pasar Pagi</span><span>🏖️ Level 2: Pantai Senja</span><span>🌲 Level 3: Hutan Kabut</span></div>
+      <p class="howto">Klik gambar kiri atau kanan di tempat yang beda. Bisa juga pakai keyboard: panah untuk gerakkan kursor, Enter untuk menandai, H untuk Hint.</p>
+      <button class="big-btn start-btn" type="button">▶ Mulai Bermain</button>
+    </div>
+  </div>
+
+  <!-- Layar level selesai -->
+  <div class="screen hidden" id="screen-level-done">
+    <div class="card">
+      <h2>Level Selesai!</h2>
+      <p class="sub">Semua 10 perbedaan ketemu. Hebat!</p>
+      <p class="bonus"></p>
+      <p class="score"></p>
+      <button class="big-btn next-btn" type="button">Lanjut ke Level Berikutnya ▶</button>
+    </div>
+  </div>
+
+  <!-- Layar menang -->
+  <div class="screen hidden" id="screen-won">
+    <div class="card">
+      <h2>🎉 Kamu Menang!</h2>
+      <p class="sub">Semua level selesai — mata elang!</p>
+      <p class="score"></p>
+      <button class="big-btn again-btn" type="button">↻ Main Lagi dari Level 1</button>
+    </div>
+  </div>
+
+  <!-- Layar waktu habis -->
+  <div class="screen hidden" id="screen-over">
+    <div class="card">
+      <h2>⏰ Waktu Habis!</h2>
+      <p class="sub">Jangan menyerah, coba lagi!</p>
+      <p class="score"></p>
+      <button class="big-btn retry-btn" type="button">↻ Main Lagi</button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
