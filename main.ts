@@ -1,15 +1,13 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
-//
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// Entry "Cari Bedanya: Pasar Pagi" buat bounty spot-the-difference 20261216, jalan di Node 22
+// dan cuma pakai pustaka standar. Gamenya sendiri berupa berkas statis di folder game/ —
+// index.html beserta modul ES-nya — yang dibuka browser desktop tanpa jaringan sama sekali.
+// Tiap ronde menampilkan dua gambar pasar pagi yang nyaris sama, dan pemain harus menemukan
+// 10 perbedaan di tiap level; ada 3 level, jadi total 30 perbedaan yang bisa dicari. Program
+// ini tugasnya menyerahkan game itu: menyalin game/ dan screenshots/ dari samping berkas ini
+// ke /output, lalu menulis /output/dossier.json — ringkasan buat juri — memakai pustaka
+// make.fun yang sudah di-vendor di sini. Kalau mau nyoba lokal, jalankan `node serve.ts`
+// lalu buka http://localhost:8080. Di luar wadah penilai, MAKEFUN_OUTPUT_DIR menggantikan
+// /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
